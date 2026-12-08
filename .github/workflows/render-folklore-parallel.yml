@@ -1,0 +1,78 @@
+name: Folklore Horror Parallel Render (14 Shards)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Cairo, Pillow + Raqm, Noto Devanagari & FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-cairo python3-pil python3-numpy libraqm0 fonts-noto-core fonts-noto-extra fonts-dejavu-core ffmpeg
+      - name: Render Assigned Frame Range + QC Sheet
+        run: |
+          TOTAL=1675
+          SHARDS=14
+          CHUNK=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          START=$(( ${{ matrix.shard }} * CHUNK ))
+          END=$(( START + CHUNK - 1 ))
+          if [ $END -ge $TOTAL ]; then END=$((TOTAL - 1)); fi
+          mkdir -p out/frames
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            python3 -c "from PIL import features; import scripts.engine as E; import kesarganj_jhadu; print('raqm:', features.check('raqm'), 'DEVA:', E.DEVA_FONT)"
+            python3 kesarganj_jhadu.py qc out
+          fi
+          if [ $START -lt $TOTAL ]; then
+            echo "Shard ${{ matrix.shard }} rendering frames $START..$END"
+            python3 kesarganj_jhadu.py frames "$START" "$END" out/frames
+          fi
+      - name: Upload Shard Frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: fk-shard-${{ matrix.shard }}
+          path: out/frames/f_*.png
+          if-no-files-found: ignore
+      - name: Upload QC Contact Sheet
+        if: matrix.shard == 0
+        uses: actions/upload-artifact@v4
+        with:
+          name: Folklore-QC-Sheet
+          path: out/qc_contact_sheet.jpg
+
+  merge-final:
+    needs: render-shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Download All Shard Frames
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_shards
+      - name: Assemble 1080p H.264 MP4 + Original Audio Track
+        run: |
+          mkdir -p merged_frames
+          find downloaded_shards -name "f_*.png" -exec mv -t merged_frames {} +
+          COUNT=$(ls -1 merged_frames/f_*.png | wc -l)
+          echo "Total frames collected: $COUNT"
+          test "$COUNT" -eq 1675
+          ffmpeg -y -v error -framerate 30 -i merged_frames/f_%04d.png \
+            -i assets/dellooaoao.mp3 \
+            -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest Kesarganj_Jhadu_Horror_1080p.mp4
+          ls -lh Kesarganj_Jhadu_Horror_1080p.mp4
+      - name: Upload Final 1080p Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kesarganj-Jhadu-1080p
+          path: Kesarganj_Jhadu_Horror_1080p.mp4
