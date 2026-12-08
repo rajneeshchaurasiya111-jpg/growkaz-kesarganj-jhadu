@@ -38,7 +38,7 @@ def _configure_fonts():
         + deva_candidates
     )
     latin_candidates = (
-        glob.glob("/usr/share/fonts/**/NotoSans*Bold*.ttf", recursive=True)
+        [p for p in glob.glob("/usr/share/fonts/**/NotoSans*-Bold.ttf", recursive=True) if "Devanagari" not in p]
         + glob.glob("/usr/share/fonts/**/DejaVuSans-Bold.ttf", recursive=True)
         + ["/system/fonts/Roboto-Regular.ttf"]
     )
@@ -500,7 +500,7 @@ def render_shot_1_courtyard_310am(c, t, lt, dur):
     E.fg_silhouette(c, kind="branch", blur_r=5.0, col=hexc("04070e", 0.90))
     dust(c, t, hexc("dcd7ce", 0.60)[:3])
     vignette(c, 0.72)
-    _folklore_tag(c, t, 0.25, 4.1, 330, 155, "03:10 AM", "केसरगंज — आँगन")
+    _folklore_tag(c, t, 0.25, 4.1, 330, 155, "रात 03:10", "केसरगंज — आँगन")
 
 
 def render_shot_2_broom_sweeping_ecu(c, t, lt, dur):
