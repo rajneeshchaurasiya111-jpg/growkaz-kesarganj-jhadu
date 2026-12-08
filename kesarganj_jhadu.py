@@ -550,8 +550,8 @@ def render_shot_2_broom_sweeping_ecu(c, t, lt, dur):
 
 def render_shot_3_family_in_room(c, t, lt, dur):
     """8.2s - 15.2s: 'दिक्कत ये थी कि उस वक्त हम पाँचों, पूरा परिवार, एक ही कमरे में बैठे थे।'"""
-    zoom = (1.03, 1.12)
-    focus = (910.0, 550.0)
+    zoom = (1.00, 1.07)
+    focus = (910.0, 470.0)
     c.save()
     cam_transform(c, lt, dur, depth=0.65, zoom=zoom, focus=focus, drift=8.0)
     bg_surf = _get_blurred_bg("night_room_8", _bg_night_room, radius=8.0)
@@ -563,13 +563,13 @@ def render_shot_3_family_in_room(c, t, lt, dur):
     cam_transform(c, lt, dur, depth=1.0, zoom=zoom, focus=focus, drift=12.0)
 
     def _draw_all_five(cc):
-        # Back row: Dad (center-left), Mom (center-right), Dadi (right)
+        # Back row: Dad (center-left), Mom (center-right), Dadi (right) — full headroom
         for nm, cx, cy, sc, pose, ex, flp, sd, bl in (
-            ("dad_k", 585, 865, 1.54, "guard", "fear", False, 1, (9.4, 13.8)),
-            ("maa_k", 845, 872, 1.48, "hold", "worried", False, 2, (10.1, 14.3)),
-            ("dadi", 1110, 882, 1.44, "sad", "dread", True, 3, (11.2,)),
-            ("sis_k", 415, 930, 1.24, "guard", "fear", False, 4, (9.8, 13.4)),
-            ("nikhil", 725, 955, 1.26, "hold_broom", "fear", False, 5, (10.6,)),
+            ("dad_k", 585, 920, 1.46, "guard", "fear", False, 1, (9.4, 13.8)),
+            ("maa_k", 845, 928, 1.42, "hold", "worried", False, 2, (10.1, 14.3)),
+            ("dadi", 1110, 936, 1.38, "sad", "dread", True, 3, (11.2,)),
+            ("sis_k", 415, 980, 1.20, "guard", "fear", False, 4, (9.8, 13.4)),
+            ("nikhil", 725, 1005, 1.22, "hold_broom", "fear", False, 5, (10.6,)),
         ):
             cc.save()
             cc.translate(cx, cy)
@@ -595,8 +595,8 @@ def render_shot_3_family_in_room(c, t, lt, dur):
 
 def render_shot_4_nikhil_red_thread_broom(c, t, lt, dur):
     """15.2s - 20.5s: 'और घर की इकलौती झाड़ू लाल धागे से बंधी हुई मेरे हाथ में थी।'"""
-    zoom = (1.58, 1.74)
-    focus = (860.0, 520.0)
+    zoom = (1.46, 1.60)
+    focus = (860.0, 445.0)
     c.save()
     cam_transform(c, lt, dur, depth=0.60, zoom=zoom, focus=focus, drift=-6.0)
     bg_surf = _get_blurred_bg("night_room_16", _bg_night_room, radius=16.0)
@@ -609,8 +609,8 @@ def render_shot_4_nikhil_red_thread_broom(c, t, lt, dur):
 
     def _draw_nikhil_with_broom(cc):
         cc.save()
-        cc.translate(860, 1050)
-        cc.scale(1.62, 1.62)
+        cc.translate(860, 1100)
+        cc.scale(1.56, 1.56)
         character(
             cc, "nikhil", t, pose="hold_broom", expr="fear",
             blink=_blink_at(t, (16.8, 19.6)), flip=False, seed=5,
@@ -618,7 +618,7 @@ def render_shot_4_nikhil_red_thread_broom(c, t, lt, dur):
         )
         cc.restore()
         # Prominent sacred red-thread-tied broom clutched cleanly across his hands
-        _draw_jhadu(cc, 910, 625, angle=-0.16, scale=1.42, red_thread=True)
+        _draw_jhadu(cc, 910, 680, angle=-0.16, scale=1.38, red_thread=True)
 
     _draw_char_blended(c, _draw_nikhil_with_broom, "0d1930", 0.54)
     c.restore()
@@ -632,8 +632,8 @@ def render_shot_4_nikhil_red_thread_broom(c, t, lt, dur):
 def render_shot_5_who_is_outside_door(c, t, lt, dur):
     """20.5s - 27.5s: 'तो फिर बाहर झाड़ू कौन लगा रहा था?' + heavy bass hit at 25.0s."""
     shk = shake_offset(t, amp=6.5, freq=18.0, decay=4.2, t0=25.0)
-    zoom = (1.36, 1.52)
-    focus = (1280.0, 490.0)
+    zoom = (1.28, 1.40)
+    focus = (1240.0, 425.0)
 
     c.save()
     cam_transform(c, lt, dur, depth=0.65, zoom=zoom, focus=focus, drift=8.0, shake=shk)
@@ -664,8 +664,8 @@ def render_shot_5_who_is_outside_door(c, t, lt, dur):
     # Over-shoulder foreground Nikhil on left staring at the door in dread
     def _draw_nikhil_dread(cc):
         cc.save()
-        cc.translate(790, 1060)
-        cc.scale(1.75, 1.75)
+        cc.translate(790, 1135)
+        cc.scale(1.66, 1.66)
         character(
             cc, "nikhil", t, pose="hold", expr=("shock" if t >= 24.8 else "dread"),
             blink=_blink_at(t, (22.4,)), flip=False, seed=5,
@@ -780,7 +780,7 @@ def render_shot_8_broke_the_rule(c, t, lt, dur):
             rim=hexc("5b7399" if chill > 0.5 else "e6a96c", 0.85), rim_side=-1, ground_shadow=True,
         )
         cc.restore()
-        _draw_jhadu(cc, 990 + sw * 70, 740, angle=0.22 + sw * 0.25, scale=1.35, red_thread=True)
+        _draw_jhadu(cc, 965 + sw * 78, 675, angle=-0.24 + sw * 0.28, scale=1.35, red_thread=True)
 
     _draw_char_blended(c, _draw_sweeping_nikhil, "0d1930" if chill > 0.5 else "3c2218", lerp(0.32, 0.56, chill))
 
@@ -871,7 +871,7 @@ def render_shot_10_old_house_tulsi_end(c, t, lt, dur):
 
     dust(c, t, hexc("dcd7ce", 0.60)[:3])
     vignette(c, 0.52)
-    _folklore_tag(c, t, 51.6, 55.4, 380, 155, "पुराना घर", "बड़ा सा आँगन • कोने में तुलसी")
+    _folklore_tag(c, t, 51.6, 55.4, 380, 155, "पुराना घर", "बड़ा सा आँगन, कोने में तुलसी")
 
 
 SHOTS = [
@@ -927,8 +927,8 @@ def main():
             os.remove(tmp_png)
             x, y = (i % cols) * tw, (i // cols) * th
             sheet.paste(im, (x, y))
-            draw.rectangle([x + 10, y + 10, x + 195, y + 42], fill=(0, 0, 0))
-            draw.text((x + 18, y + 19), f"t = {t:.2f}s (f{int(t * FPS)})", fill=(237, 221, 213))
+            draw.rectangle([x + tw - 200, y + th - 42, x + tw - 10, y + th - 10], fill=(0, 0, 0))
+            draw.text((x + tw - 190, y + th - 33), f"t = {t:.2f}s (f{int(t * FPS)})", fill=(237, 221, 213))
         out_path = os.path.join(out_dir, "qc_contact_sheet.jpg")
         sheet.save(out_path, quality=92)
         print("Saved QC sheet:", out_path)
